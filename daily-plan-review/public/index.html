@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>每日任务计划与复盘</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-icon">□</span>
+          <strong>每日任务计划与复盘</strong>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-item active" data-view="today">
+            <span>□</span>
+            每日任务
+          </button>
+          <button class="nav-item" data-view="tomorrow">
+            <span>□</span>
+            明日计划
+          </button>
+          <button class="nav-item" data-view="future">
+            <span>□</span>
+            未来计划
+          </button>
+          <button class="nav-item" data-view="stats">
+            <span>▥</span>
+            统计分析
+          </button>
+        </nav>
+
+        <div class="user-box">
+          <span class="avatar">●</span>
+          <span>张三</span>
+          <button type="button" title="设置">□</button>
+        </div>
+      </aside>
+
+      <main class="main-card">
+        <section id="todayView" class="view active-view">
+          <header class="page-head">
+            <div>
+              <div class="date-line">
+                <span class="date-icon">□</span>
+                <h1 id="currentDate">加载中</h1>
+              </div>
+              <p id="sourceHint" class="subtext"></p>
+            </div>
+          </header>
+
+          <section class="numbered-section">
+            <h2>一、今日任务完成情况（来自昨天的计划）</h2>
+            <div id="todayTasks" class="task-stack"></div>
+          </section>
+
+          <section class="numbered-section">
+            <h2>二、未完成原因</h2>
+            <textarea id="unfinishedReason" rows="3" placeholder="记录未完成的原因、变化和下一步处理方式"></textarea>
+          </section>
+
+          <section class="numbered-section">
+            <h2>三、今日总结</h2>
+            <textarea id="summary" rows="3" placeholder="总结今天完成了什么、学到了什么、明天要调整什么"></textarea>
+          </section>
+
+          <div class="save-row">
+            <button id="saveButton" class="primary-button">▣ 保存今日记录</button>
+            <span id="saveMessage"></span>
+          </div>
+        </section>
+
+        <section id="tomorrowView" class="view">
+          <header class="page-head">
+            <div>
+              <h1>明日计划</h1>
+              <div class="date-line tomorrow-date">
+                <span class="date-icon">□</span>
+                <strong id="tomorrowDate">加载中</strong>
+              </div>
+              <p class="subtext">提前规划明日安排，提高效率，从计划开始。</p>
+            </div>
+          </header>
+
+          <section class="numbered-section">
+            <h2>提醒中的未来计划</h2>
+            <div id="tomorrowReminders" class="reminder-list"></div>
+          </section>
+
+          <div id="tomorrowPlanFull" class="task-stack"></div>
+
+          <div class="save-row">
+            <button id="saveTomorrowButton" class="primary-button">▣ 保存明日计划</button>
+            <span id="saveTomorrowMessage"></span>
+          </div>
+        </section>
+
+        <section id="futureView" class="view">
+          <header class="page-head">
+            <div>
+              <h1>未来计划</h1>
+              <p class="subtext">为未来某一天提前记录任务，并设置提前几天开始提醒。</p>
+            </div>
+          </header>
+
+          <section class="future-form">
+            <label>
+              <span>计划内容</span>
+              <input id="futureText" type="text" placeholder="例如：提交实验报告终稿" />
+            </label>
+            <label>
+              <span>目标日期</span>
+              <input id="futureTargetDate" type="date" />
+            </label>
+            <label>
+              <span>时间段</span>
+              <select id="futurePeriod">
+                <option value="morning">上午</option>
+                <option value="afternoon">下午</option>
+                <option value="evening">晚上</option>
+              </select>
+            </label>
+            <label>
+              <span>提前提醒</span>
+              <input id="futureRemindDays" type="number" min="0" max="30" value="3" />
+            </label>
+            <button id="addFuturePlan" class="primary-button small-primary">添加未来计划</button>
+          </section>
+
+          <section class="numbered-section">
+            <h2>未来计划列表</h2>
+            <div id="futurePlanList" class="future-list"></div>
+          </section>
+        </section>
+
+        <section id="statsView" class="view">
+          <header class="page-head">
+            <div>
+              <h1>统计分析</h1>
+              <p class="subtext">统计只计算每日记录中的“今日任务完成情况”，不会计算明日计划。</p>
+            </div>
+          </header>
+
+          <div class="stats-tabs">
+            <button id="weekStats" class="tab-button active">本周统计</button>
+            <button id="monthStats" class="tab-button">本月统计</button>
+          </div>
+
+          <div id="statsCards" class="stats-grid"></div>
+          <div class="progress-panel">
+            <div class="progress-label">
+              <span>完成率</span>
+              <strong id="progressValue">0%</strong>
+            </div>
+            <div class="progress-track">
+              <div id="progressBar" class="progress-bar"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="right-panel">
+        <section id="overviewPanel" class="side-card">
+          <h2><span>●</span> 计划概览</h2>
+          <div id="overviewStats" class="overview-list"></div>
+        </section>
+
+        <section id="advicePanel" class="side-card">
+          <h2><span>○</span> 计划建议</h2>
+          <ul class="advice-list">
+            <li>建议将最重要的任务安排在上午精力最充沛的时间段。</li>
+            <li>为每个任务预留缓冲时间，应对突发情况。</li>
+            <li>晚上安排复盘与学习，帮助提升长期成长。</li>
+          </ul>
+        </section>
+
+        <section class="side-card">
+          <div class="side-title-row">
+            <h2><span>□</span> 最近记录</h2>
+            <button id="refreshHistory" class="link-button">查看全部</button>
+          </div>
+          <div id="historyList" class="recent-list"></div>
+        </section>
+
+        <section id="historyPreviewCard" class="side-card history-preview-card">
+          <h2>历史内容</h2>
+          <pre id="historyContent">选择一个日期查看 Markdown 内容</pre>
+        </section>
+      </aside>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "daily-plan-review",
+  "version": "1.0.0",
+  "description": "本地运行的每日任务计划与复盘网页程序",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
