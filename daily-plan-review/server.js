@@ -4,7 +4,7 @@ const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const LOG_DIR = path.join(__dirname, "logs");
+const LOG_DIR = path.resolve(__dirname, "..");
 const PUBLIC_DIR = path.join(__dirname, "public");
 const FUTURE_PLAN_FILE = path.join(__dirname, "future-plans.json");
 
@@ -69,10 +69,21 @@ function logPath(dateText) {
   if (!isValidDateText(dateText)) {
     throw new Error("日期格式必须是 YYYY-MM-DD");
   }
-  return path.join(LOG_DIR, `${dateText}.md`);
+  return path.join(monthDir(dateText), `${dateText}.md`);
 }
 
-async function ensureLogDir() {
+function monthDir(dateText) {
+  if (!isValidDateText(dateText)) {
+    throw new Error("日期格式必须是 YYYY-MM-DD");
+  }
+  return path.join(LOG_DIR, dateText.slice(0, 7));
+}
+
+async function ensureLogDir(dateText) {
+  if (dateText) {
+    await fs.mkdir(monthDir(dateText), { recursive: true });
+    return;
+  }
   await fs.mkdir(LOG_DIR, { recursive: true });
 }
 
@@ -239,11 +250,23 @@ ${renderPeriodBlock(tomorrowPlan)}
 async function listLogFiles() {
   await ensureLogDir();
   const entries = await fs.readdir(LOG_DIR, { withFileTypes: true });
-  return entries
-    .filter((entry) => entry.isFile() && /^\d{4}-\d{2}-\d{2}\.md$/.test(entry.name))
-    .map((entry) => entry.name.replace(/\.md$/, ""))
-    .sort()
-    .reverse();
+  const monthDirs = entries.filter((entry) => entry.isDirectory() && /^\d{4}-\d{2}$/.test(entry.name));
+  const files = [];
+
+  for (const month of monthDirs) {
+    const monthPath = path.join(LOG_DIR, month.name);
+    const monthEntries = await fs.readdir(monthPath, { withFileTypes: true });
+    for (const entry of monthEntries) {
+      if (entry.isFile() && /^\d{4}-\d{2}-\d{2}\.md$/.test(entry.name)) {
+        const date = entry.name.replace(/\.md$/, "");
+        if (date.startsWith(month.name)) {
+          files.push(date);
+        }
+      }
+    }
+  }
+
+  return files.sort().reverse();
 }
 
 function countTodayTasks(markdown) {
@@ -341,10 +364,10 @@ app.post("/api/save", async (req, res) => {
       return;
     }
 
-    await ensureLogDir();
+    await ensureLogDir(date);
     const markdown = renderMarkdown(req.body);
     await fs.writeFile(logPath(date), markdown, "utf8");
-    res.json({ ok: true, date, file: `${date}.md` });
+    res.json({ ok: true, date, file: `${date.slice(0, 7)}/${date}.md` });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

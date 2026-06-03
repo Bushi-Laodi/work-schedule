@@ -1,6 +1,6 @@
 # 每日任务计划与复盘
 
-一个本地运行的任务计划与复盘网页程序。它不使用数据库，所有数据都保存为 `logs/YYYY-MM-DD.md` Markdown 文件。
+一个本地运行的任务计划与复盘网页程序。它不使用数据库，所有每日记录都保存为 `D:\CPP_project\work-schedule\YYYY-MM\YYYY-MM-DD.md` Markdown 文件。
 
 ## 功能
 
@@ -60,7 +60,7 @@ http://localhost:3000
 ## 每天如何使用
 
 1. 晚上打开网页，填写或调整“明日计划”。
-2. 点击“保存今日 Markdown”，生成当天的 `logs/YYYY-MM-DD.md`。
+2. 点击“保存今日记录”，生成当天的 `D:\CPP_project\work-schedule\YYYY-MM\YYYY-MM-DD.md`。
 3. 第二天打开网页，如果今天还没有文件，程序会自动把昨天的“明日计划”变成今天的任务。
 4. 完成任务后，在“今日任务完成情况”中勾选 checkbox。
 5. 填写“未完成原因”和“今日总结”，再次保存。
@@ -79,8 +79,16 @@ http://localhost:3000
 每天保存一个文件：
 
 ```txt
-logs/YYYY-MM-DD.md
+D:\CPP_project\work-schedule\YYYY-MM\YYYY-MM-DD.md
 ```
+
+例如：
+
+```txt
+D:\CPP_project\work-schedule\2026-06\2026-06-03.md
+```
+
+也就是说，每个月的任务会放入一个以月份命名的文件夹中。
 
 固定格式如下：
 
@@ -160,7 +168,7 @@ logs/YYYY-MM-DD.md
 
 - `GET /api/today`：获取今天页面初始化数据。
 - `POST /api/save`：保存指定日期 Markdown。
-- `GET /api/list`：列出 `logs` 下所有 Markdown 文件。
+- `GET /api/list`：列出工作目录月份文件夹下所有 Markdown 文件。
 - `GET /api/log/:date`：读取指定日期 Markdown。
 - `GET /api/stats/week`：统计本周完成率。
 - `GET /api/stats/month`：统计本月完成率。
@@ -172,8 +180,6 @@ daily-plan-review/
 ├── package.json
 ├── server.js
 ├── README.md
-├── logs/
-│   └── .gitkeep
 └── public/
     ├── index.html
     ├── style.css
